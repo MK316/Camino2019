@@ -588,6 +588,7 @@ let transitioning = false;
 let slideshowSpeed = 5000;
 let slideshowTimer = null;
 let playing = false;
+let playbackGeneration = 0;
 
 let activeLayer = "A";
 let renderToken = 0;
@@ -855,7 +856,7 @@ function preloadImage(photo, size = 1600) {
         return imageCache.get(key);
     }
 
-    const promise = (async () => {
+    const primary = (async () => {
 
         for (const url of imageSources(photo, size)) {
 
@@ -878,6 +879,16 @@ function preloadImage(photo, size = 1600) {
 
     })();
 
+    // Start a gallery-sized fallback if the larger image is slow.
+    const fallback = (async () => {
+        await wait(1000);
+        try { return await tryImage(thumbnailUrl(photo, 600)); }
+        catch { return null; }
+    })();
+    const promise = Promise.race([
+        primary.then(img => img || fallback),
+        fallback.then(img => img || primary)
+    ]);
     imageCache.set(key, promise);
 
     if (imageCache.size > CACHE_LIMIT) {
@@ -1049,10 +1060,22 @@ function resetLayers() {
     activeLayer = "A";
 }
 
-async function startSlideshowMode() {
+function startSlideshowMode() {
     if (loading || !photos.length) return;
-    await setMode("slideshow");
-    if (mode === "slideshow" && !playing) toggleSlideshow();
+    if (mode === "slideshow" && playing) return;
+    if (mode !== "slideshow") {
+        renderToken++;
+        transitioning = false;
+        mode = "slideshow";
+        resetLayers();
+    }
+    playing = true;
+    playbackGeneration++;
+    $("playBtn").textContent = "Pause";
+    render().catch(error => {
+        status.textContent = "Photo error: " + error.message;
+    });
+    scheduleSlideshow();
 }
 
 async function setMode(newMode) {
@@ -1474,65 +1497,50 @@ function updatePagination() {
 // Relaxed automatic slideshow
 // ==========================================
 
-function scheduleSlideshow() {
-
+function scheduleSlideshow(delay = slideshowSpeed) {
     clearTimeout(slideshowTimer);
-
     if (!playing || mode !== "slideshow") return;
-
+    const generation = playbackGeneration;
     slideshowTimer = setTimeout(async () => {
-
-        if (!playing || mode !== "slideshow") return;
-
-        if (!transitioning && !loading) {
-
-            currentIndex =
-                (currentIndex + 1) % photos.length;
-
-            await render();
+        if (!playing || mode !== "slideshow" || generation !== playbackGeneration) return;
+        if (transitioning || loading) {
+            scheduleSlideshow(250);
+            return;
         }
-
-        if (playing) scheduleSlideshow();
-
-    }, slideshowSpeed);
+        try {
+            currentIndex = (currentIndex + 1) % photos.length;
+            await render();
+        } catch (error) {
+            status.textContent = "Photo error: " + error.message;
+        } finally {
+            if (playing && generation === playbackGeneration) scheduleSlideshow();
+        }
+    }, delay);
 }
 
 function toggleSlideshow() {
-
     if (!photos.length || mode !== "slideshow") return;
-
-    if (playing) {
-
-        stopSlideshow();
-
-    } else {
-
+    if (playing) stopSlideshow();
+    else {
         playing = true;
-
+        playbackGeneration++;
         $("playBtn").textContent = "Pause";
-
         scheduleSlideshow();
     }
 }
 
 function stopSlideshow() {
-
     playing = false;
-
+    playbackGeneration++;
     clearTimeout(slideshowTimer);
-
     slideshowTimer = null;
-
     $("playBtn").textContent = "Play";
 }
 
 function changeSpeed(value) {
-
     slideshowSpeed = Number(value);
-
-    if (playing) scheduleSlideshow();
+    if (playing) { playbackGeneration++; scheduleSlideshow(); }
 }
-
 
 // ==========================================
 // Save viewing position
