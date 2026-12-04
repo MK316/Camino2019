@@ -1,0 +1,1152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Photo Archive</title>
+
+<style>
+:root {
+    --dark: #333333;
+    --line: #555555;
+    --light: #dddddd;
+    --background: #ffffff;
+    --muted: #777777;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--dark);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+    padding: 30px 24px;
+}
+
+header {
+    border-bottom: 3px solid var(--dark);
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    margin: 0 0 10px;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 1px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+button, select, input, .link-button {
+    font: inherit;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 10px 14px;
+    background: white;
+    color: var(--dark);
+}
+
+button, .link-button {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover, .link-button:hover {
+    background: #eeeeee;
+}
+
+button.active {
+    background: var(--dark);
+    color: white;
+}
+
+button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+input {
+    width: 100px;
+}
+
+.status {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 18px 0;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.photo-card {
+    border: 1px solid var(--line);
+    padding: 7px;
+    background: white;
+    cursor: pointer;
+}
+
+.photo-card:hover {
+    border-color: black;
+}
+
+.photo-frame {
+    background: #f5f5f5;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+}
+
+.photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.photo-label {
+    padding: 10px 4px 4px;
+    font-size: 12px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.album {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    background: var(--line);
+    border: 2px solid var(--line);
+}
+
+.album-page {
+    background: white;
+    padding: 20px;
+    text-align: center;
+}
+
+.album-page img {
+    width: 100%;
+    height: min(65vh, 600px);
+    object-fit: contain;
+}
+
+.slideshow {
+    border: 1px solid var(--line);
+    padding: 12px;
+    text-align: center;
+    background: #f8f8f8;
+}
+
+.slideshow img {
+    width: 100%;
+    height: min(72vh, 750px);
+    object-fit: contain;
+}
+
+.pagination {
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
+    padding-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.page-info {
+    min-width: 120px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.viewer-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+footer {
+    margin-top: 40px;
+    padding: 18px 0;
+    border-top: 2px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.loading {
+    text-align: center;
+    padding: 80px 15px;
+    color: var(--muted);
+}
+
+.error {
+    padding: 25px;
+    border: 1px solid var(--line);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.image-error {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100px;
+    padding: 15px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.image-error a {
+    color: var(--dark);
+}
+
+@media (max-width: 900px) {
+    .gallery {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        padding: 20px 12px;
+    }
+
+    h1 {
+        font-size: 22px;
+        letter-spacing: 3px;
+    }
+
+    .gallery {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .album {
+        grid-template-columns: 1fr;
+    }
+
+    .album-page {
+        padding: 10px;
+    }
+
+    .album-page img {
+        height: auto;
+        max-height: 60vh;
+    }
+
+    .slideshow img {
+        height: 55vh;
+    }
+
+    button, input, select {
+        padding: 9px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>PHOTO ARCHIVE</h1>
+    <div class="subtitle">Moments &amp; Memories</div>
+</header>
+
+<div class="toolbar">
+
+    <div class="button-group">
+        <button id="galleryBtn"
+            class="active"
+            onclick="setMode('gallery')">
+            Gallery
+        </button>
+
+        <button id="albumBtn"
+            onclick="setMode('album')">
+            Album
+        </button>
+
+        <button id="slideshowBtn"
+            onclick="setMode('slideshow')">
+            Slideshow
+        </button>
+    </div>
+
+    <div class="button-group">
+        <input type="number"
+            id="photoNumber"
+            min="1"
+            placeholder="Photo #"
+            aria-label="Photo position">
+
+        <button onclick="goToPhoto()">Go</button>
+
+        <select id="sortOrder" onchange="sortPhotos()"
+            aria-label="Photo order">
+            <option value="asc">Oldest first</option>
+            <option value="desc">Newest first</option>
+        </select>
+
+        <button onclick="resumeViewing()">Resume</button>
+
+        <button onclick="loadPhotos()">Refresh</button>
+    </div>
+
+</div>
+
+<div id="status" class="status">
+    Connecting to Google Drive...
+</div>
+
+<main id="content">
+    <div class="loading">Loading photos...</div>
+</main>
+
+<div id="viewerControls" class="viewer-controls"></div>
+
+<div class="pagination">
+
+    <button id="firstBtn" onclick="firstPage()">|&lt;</button>
+    <button id="prevBtn" onclick="previousPage()">&lt; Previous</button>
+
+    <span id="pageInfo" class="page-info">—</span>
+
+    <button id="nextBtn" onclick="nextPage()">Next &gt;</button>
+    <button id="lastBtn" onclick="lastPage()">&gt;|</button>
+
+</div>
+
+<footer>
+    PHOTO ARCHIVE · PERSONAL COLLECTION
+</footer>
+
+</div>
+
+<script>
+
+// ==================================================
+// GOOGLE DRIVE SETTINGS
+// ==================================================
+
+// Replace this with your own API key.
+const API_KEY = "AIzaSyB-LGg1Wo7rRFEzjh9U2tYElIO-veNyWkk";
+
+// Google Drive folder ID
+const FOLDER_ID = "1dihDN1tpt6fjz2Jrz_ukar1qReTsMc9W";
+
+const PHOTOS_PER_PAGE = 24;
+const STORAGE_KEY = "photoArchive:" + FOLDER_ID;
+
+
+// ==================================================
+// APP STATE
+// ==================================================
+
+let photos = [];
+let currentIndex = 0;
+let mode = "gallery";
+let slideshowTimer = null;
+let slideshowSpeed = 3000;
+let loading = false;
+
+const content = document.getElementById("content");
+const status = document.getElementById("status");
+
+
+// ==================================================
+// LOAD PHOTOS FROM GOOGLE DRIVE
+// ==================================================
+
+async function loadPhotos() {
+
+    if (loading) return;
+
+    stopSlideshow();
+    loading = true;
+
+    const previousId = photos[currentIndex]?.id;
+
+    status.textContent = "Connecting to Google Drive...";
+    content.innerHTML =
+        '<div class="loading">Loading photo collection...</div>';
+
+    try {
+
+        if (API_KEY === "YOUR_API_KEY") {
+            throw new Error(
+                "Please enter your Google Drive API key in the HTML file."
+            );
+        }
+
+        let pageToken = "";
+        let allPhotos = [];
+
+        do {
+
+            const params = new URLSearchParams({
+                key: API_KEY,
+                q: `'${FOLDER_ID}' in parents and trashed = false and mimeType contains 'image/'`,
+                fields: "nextPageToken,files(id,name,mimeType,thumbnailLink,resourceKey)",
+                pageSize: "1000"
+            });
+
+            if (pageToken) {
+                params.set("pageToken", pageToken);
+            }
+
+            const response = await fetch(
+                "https://www.googleapis.com/drive/v3/files?"
+                + params.toString()
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error?.message || "Unable to access Google Drive."
+                );
+            }
+
+            allPhotos.push(...(data.files || []));
+
+            pageToken = data.nextPageToken || "";
+
+            status.textContent =
+                `${allPhotos.length.toLocaleString()} photos found...`;
+
+        } while (pageToken);
+
+        photos = allPhotos;
+
+        sortPhotos(false);
+
+        if (photos.length === 0) {
+            status.textContent = "No photos found.";
+            content.textContent =
+                "Please check the folder ID, photo files and sharing permissions.";
+            updatePagination();
+            return;
+        }
+
+        const previousIndex = photos.findIndex(
+            photo => photo.id === previousId
+        );
+
+        currentIndex = previousIndex >= 0 ? previousIndex : 0;
+
+        render();
+
+    } catch (error) {
+
+        photos = [];
+        status.textContent = "Unable to load photos.";
+
+        const message = document.createElement("div");
+        message.className = "error";
+
+        message.textContent =
+            error.message +
+            " Please check your API key, API restrictions, folder ID and folder sharing settings.";
+
+        content.replaceChildren(message);
+        updatePagination();
+
+    } finally {
+        loading = false;
+    }
+}
+
+
+// ==================================================
+// IMAGE SOURCES
+// ==================================================
+
+function thumbnailUrl(photo, size = 600) {
+    const params = new URLSearchParams({
+        id: photo.id,
+        sz: "w" + size
+    });
+
+    if (photo.resourceKey) {
+        params.set("resourcekey", photo.resourceKey);
+    }
+
+    return "https://drive.google.com/thumbnail?"
+        + params.toString();
+}
+
+function mediaUrl(photo) {
+    const params = new URLSearchParams({
+        alt: "media",
+        key: API_KEY
+    });
+
+    return "https://www.googleapis.com/drive/v3/files/"
+        + encodeURIComponent(photo.id)
+        + "?" + params.toString();
+}
+
+function driveUrl(photo) {
+    let url = "https://drive.google.com/file/d/"
+        + encodeURIComponent(photo.id) + "/view";
+
+    if (photo.resourceKey) {
+        url += "?resourcekey="
+            + encodeURIComponent(photo.resourceKey);
+    }
+
+    return url;
+}
+
+function createImage(photo, large = false) {
+
+    const img = document.createElement("img");
+
+    img.alt = photo.name;
+    img.loading = large ? "eager" : "lazy";
+    img.decoding = "async";
+
+    const sources = large
+        ? [thumbnailUrl(photo, 1800), photo.thumbnailLink, mediaUrl(photo)]
+        : [thumbnailUrl(photo, 600), photo.thumbnailLink, mediaUrl(photo)];
+
+    const validSources = [...new Set(sources.filter(Boolean))];
+
+    let attempt = 0;
+
+    img.onerror = function () {
+
+        attempt++;
+
+        if (attempt < validSources.length) {
+            img.src = validSources[attempt];
+            return;
+        }
+
+        const fallback = document.createElement("div");
+        fallback.className = "image-error";
+
+        const link = document.createElement("a");
+        link.href = driveUrl(photo);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Open photo in Google Drive";
+
+        fallback.appendChild(link);
+        img.replaceWith(fallback);
+    };
+
+    img.src = validSources[0];
+
+    return img;
+}
+
+
+// ==================================================
+// SORT BY FILE NAME (NUMERIC ORDER)
+// ==================================================
+
+function sortPhotos(shouldRender = true) {
+
+    stopSlideshow();
+
+    const selectedPhoto = photos[currentIndex]?.id;
+
+    const order =
+        document.getElementById("sortOrder").value;
+
+    const collator = new Intl.Collator(
+        undefined,
+        { numeric: true, sensitivity: "base" }
+    );
+
+    photos.sort((a, b) => {
+
+        const result = collator.compare(a.name, b.name);
+
+        return order === "asc" ? result : -result;
+    });
+
+    const index = photos.findIndex(
+        photo => photo.id === selectedPhoto
+    );
+
+    currentIndex = index >= 0 ? index : 0;
+
+    if (shouldRender) render();
+}
+
+
+// ==================================================
+// DISPLAY MODES
+// ==================================================
+
+function setMode(newMode) {
+
+    stopSlideshow();
+    mode = newMode;
+    render();
+}
+
+function itemsPerPage() {
+
+    if (mode === "gallery") return PHOTOS_PER_PAGE;
+    if (mode === "album") return 2;
+
+    return 1;
+}
+
+function render() {
+
+    if (photos.length === 0) return;
+
+    currentIndex = Math.max(
+        0,
+        Math.min(currentIndex, photos.length - 1)
+    );
+
+    document.querySelectorAll(".toolbar button")
+        .forEach(button => button.classList.remove("active"));
+
+    document.getElementById(mode + "Btn")
+        .classList.add("active");
+
+    content.replaceChildren();
+
+    document.getElementById("viewerControls")
+        .replaceChildren();
+
+    if (mode === "gallery") renderGallery();
+    if (mode === "album") renderAlbum();
+    if (mode === "slideshow") renderSlideshow();
+
+    updatePagination();
+    savePosition();
+}
+
+
+// ==================================================
+// GALLERY MODE
+// ==================================================
+
+function renderGallery() {
+
+    const start =
+        Math.floor(currentIndex / PHOTOS_PER_PAGE)
+        * PHOTOS_PER_PAGE;
+
+    const end = Math.min(
+        start + PHOTOS_PER_PAGE,
+        photos.length
+    );
+
+    const gallery = document.createElement("div");
+    gallery.className = "gallery";
+
+    for (let i = start; i < end; i++) {
+
+        const photo = photos[i];
+
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.tabIndex = 0;
+        card.setAttribute("role", "button");
+
+        const frame = document.createElement("div");
+        frame.className = "photo-frame";
+        frame.appendChild(createImage(photo));
+
+        const label = document.createElement("div");
+        label.className = "photo-label";
+        label.textContent = `${i + 1}. ${photo.name}`;
+
+        card.append(frame, label);
+
+        const openPhoto = () => {
+            currentIndex = i;
+            setMode("slideshow");
+        };
+
+        card.onclick = openPhoto;
+
+        card.onkeydown = event => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openPhoto();
+            }
+        };
+
+        gallery.appendChild(card);
+    }
+
+    content.appendChild(gallery);
+
+    status.textContent =
+        `${start + 1}–${end} / ${photos.length.toLocaleString()} photos`;
+}
+
+
+// ==================================================
+// ALBUM MODE
+// ==================================================
+
+function renderAlbum() {
+
+    const album = document.createElement("div");
+    album.className = "album";
+
+    const end = Math.min(
+        currentIndex + 2,
+        photos.length
+    );
+
+    for (let i = currentIndex; i < end; i++) {
+
+        const page = document.createElement("div");
+        page.className = "album-page";
+
+        const photo = photos[i];
+        const img = createImage(photo, true);
+
+        const label = document.createElement("div");
+        label.className = "photo-label";
+        label.textContent = `${i + 1}. ${photo.name}`;
+
+        page.append(img, label);
+        album.appendChild(page);
+    }
+
+    content.appendChild(album);
+
+    status.textContent =
+        `${currentIndex + 1}–${end} / ${photos.length.toLocaleString()} photos`;
+}
+
+
+// ==================================================
+// SLIDESHOW MODE
+// ==================================================
+
+function renderSlideshow() {
+
+    const photo = photos[currentIndex];
+
+    const viewer = document.createElement("div");
+    viewer.className = "slideshow";
+
+    const img = createImage(photo, true);
+
+    const label = document.createElement("div");
+    label.className = "photo-label";
+    label.textContent = photo.name;
+
+    viewer.append(img, label);
+    content.appendChild(viewer);
+
+    status.textContent =
+        `Photo ${currentIndex + 1} / ${photos.length.toLocaleString()}`;
+
+    const controls =
+        document.getElementById("viewerControls");
+
+    controls.innerHTML = `
+        <button onclick="toggleSlideshow()">
+            ${slideshowTimer ? "Pause" : "Play"}
+        </button>
+
+        <select id="speed"
+            aria-label="Slideshow speed"
+            onchange="changeSpeed(this.value)">
+            <option value="2000">2 seconds</option>
+            <option value="3000">3 seconds</option>
+            <option value="5000">5 seconds</option>
+            <option value="10000">10 seconds</option>
+        </select>
+
+        <button onclick="toggleFullscreen()">
+            Fullscreen
+        </button>
+
+        <button onclick="setMode('gallery')">
+            Back to Gallery
+        </button>
+    `;
+
+    document.getElementById("speed").value =
+        String(slideshowSpeed);
+
+    const original = document.createElement("a");
+    original.className = "link-button";
+    original.href = driveUrl(photo);
+    original.target = "_blank";
+    original.rel = "noopener noreferrer";
+    original.textContent = "View Original";
+
+    controls.appendChild(original);
+}
+
+
+// ==================================================
+// NAVIGATION
+// ==================================================
+
+function firstPage() {
+    if (!photos.length) return;
+    currentIndex = 0;
+    render();
+}
+
+function lastPage() {
+    if (!photos.length) return;
+
+    const size = itemsPerPage();
+
+    currentIndex =
+        Math.floor((photos.length - 1) / size) * size;
+
+    render();
+}
+
+function previousPage() {
+
+    if (!photos.length) return;
+
+    const size = itemsPerPage();
+
+    currentIndex = Math.max(
+        0,
+        Math.floor(currentIndex / size) * size - size
+    );
+
+    render();
+}
+
+function nextPage() {
+
+    if (!photos.length) return;
+
+    const size = itemsPerPage();
+
+    const next =
+        Math.floor(currentIndex / size) * size + size;
+
+    if (next < photos.length) {
+        currentIndex = next;
+        render();
+    }
+}
+
+function goToPhoto() {
+
+    const number = Number(
+        document.getElementById("photoNumber").value
+    );
+
+    if (!Number.isInteger(number) ||
+        number < 1 || number > photos.length) {
+
+        alert(`Enter a photo position from 1 to ${photos.length}.`);
+        return;
+    }
+
+    currentIndex = number - 1;
+    render();
+}
+
+function updatePagination() {
+
+    const size = itemsPerPage();
+    const total = Math.ceil(photos.length / size);
+
+    const page = photos.length
+        ? Math.floor(currentIndex / size) + 1 : 0;
+
+    document.getElementById("pageInfo").textContent =
+        `Page ${page} / ${total}`;
+
+    document.getElementById("photoNumber").max =
+        photos.length;
+
+    document.getElementById("firstBtn").disabled =
+        page <= 1;
+
+    document.getElementById("prevBtn").disabled =
+        page <= 1;
+
+    document.getElementById("nextBtn").disabled =
+        page >= total;
+
+    document.getElementById("lastBtn").disabled =
+        page >= total;
+}
+
+
+// ==================================================
+// AUTOMATIC SLIDESHOW
+// ==================================================
+
+function startSlideshow() {
+
+    if (mode !== "slideshow" || !photos.length) return;
+
+    stopSlideshow();
+
+    slideshowTimer = setInterval(() => {
+
+        currentIndex = (currentIndex + 1) % photos.length;
+
+        render();
+
+    }, slideshowSpeed);
+
+    render();
+}
+
+function stopSlideshow() {
+
+    if (slideshowTimer) {
+        clearInterval(slideshowTimer);
+        slideshowTimer = null;
+    }
+}
+
+function toggleSlideshow() {
+
+    if (slideshowTimer) {
+        stopSlideshow();
+        render();
+    } else {
+        startSlideshow();
+    }
+}
+
+function changeSpeed(value) {
+
+    slideshowSpeed = Number(value);
+
+    if (slideshowTimer) startSlideshow();
+}
+
+
+// ==================================================
+// SAVE AND RESUME VIEWING
+// ==================================================
+
+function savePosition() {
+
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+                id: photos[currentIndex]?.id,
+                mode: mode
+            })
+        );
+    } catch (error) {
+        // Storage may be disabled in some browsers.
+    }
+}
+
+function resumeViewing() {
+
+    if (!photos.length) return;
+
+    try {
+
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "null"
+        );
+
+        if (!saved) return;
+
+        const index = photos.findIndex(
+            photo => photo.id === saved.id
+        );
+
+        if (index >= 0) {
+
+            currentIndex = index;
+
+            setMode(
+                ["gallery", "album", "slideshow"].includes(saved.mode)
+                    ? saved.mode : "gallery"
+            );
+        }
+
+    } catch (error) {
+        // Ignore unavailable saved data.
+    }
+}
+
+
+// ==================================================
+// FULLSCREEN
+// ==================================================
+
+async function toggleFullscreen() {
+
+    try {
+
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+        } else {
+            alert("Fullscreen is not supported by this browser.");
+        }
+
+    } catch (error) {
+        alert("Fullscreen is unavailable.");
+    }
+}
+
+
+// ==================================================
+// KEYBOARD NAVIGATION
+// ==================================================
+
+document.addEventListener("keydown", event => {
+
+    if (["INPUT", "SELECT", "TEXTAREA", "BUTTON"]
+        .includes(document.activeElement.tagName)) {
+        return;
+    }
+
+    if (event.key === "ArrowRight") {
+        nextPage();
+    }
+
+    if (event.key === "ArrowLeft") {
+        previousPage();
+    }
+
+    if (event.key === "Escape") {
+        setMode("gallery");
+    }
+
+    if (event.code === "Space" && mode === "slideshow") {
+        event.preventDefault();
+        toggleSlideshow();
+    }
+});
+
+document.getElementById("photoNumber")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") goToPhoto();
+    });
+
+
+// ==================================================
+// MOBILE SWIPE
+// ==================================================
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+content.addEventListener("touchstart", event => {
+
+    touchStartX = event.changedTouches[0].screenX;
+    touchStartY = event.changedTouches[0].screenY;
+
+}, { passive: true });
+
+content.addEventListener("touchend", event => {
+
+    if (mode === "gallery") return;
+
+    const dx =
+        event.changedTouches[0].screenX - touchStartX;
+
+    const dy =
+        event.changedTouches[0].screenY - touchStartY;
+
+    if (Math.abs(dx) < 70 ||
+        Math.abs(dx) < Math.abs(dy)) return;
+
+    if (dx < 0) nextPage();
+    if (dx > 0) previousPage();
+
+}, { passive: true });
+
+
+// ==================================================
+// INITIALIZE
+// ==================================================
+
+const initialSavedPosition = (() => {
+    try {
+        return localStorage.getItem(STORAGE_KEY);
+    } catch (error) {
+        return null;
+    }
+})();
+
+async function initialize() {
+
+    await loadPhotos();
+
+    if (initialSavedPosition && photos.length) {
+
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                initialSavedPosition
+            );
+            resumeViewing();
+        } catch (error) {
+            // Continue without saved position.
+        }
+    }
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
