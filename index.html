@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,7 +13,7 @@
     --line: #555555;
     --light: #dddddd;
     --muted: #888888;
-    --fade-duration: 900ms;
+    --fade-duration: 600ms;
 }
 
 * {
@@ -655,7 +654,8 @@ async function loadPhotos() {
 
             const response = await fetch(
                 "https://www.googleapis.com/drive/v3/files?"
-                + params.toString()
+                + params.toString(),
+                { signal: AbortSignal.timeout(30000) }
             );
 
             const data = await response.json();
@@ -1166,11 +1166,6 @@ function renderGallery() {
         const label = document.createElement("div");
         label.className = "photo-label";
 
-        frame.appendChild(createThumbnail(photo));
-
-        const label = document.createElement("div");
-        label.className = "photo-label";
-
         label.textContent = `${i + 1}. ${photo.name}`;
 
         const dateLabel = document.createElement("div");
@@ -1326,10 +1321,10 @@ async function renderViewer() {
 
         const end = start + selectedPhotos.length;
 
-      $("viewerLabel").textContent =
-          selectedPhotos.map(photo =>
-              `${formatCaptureDate(photo)}  |  ${photo.name}`
-          ).join("     ·     ");
+        $("viewerLabel").textContent =
+            selectedPhotos.map(photo =>
+                `${formatCaptureDate(photo)}  |  ${photo.name}`
+            ).join("     ·     ");
 
         status.textContent = mode === "album"
             ? `${start + 1}–${end} / ${photos.length.toLocaleString()} photos`
