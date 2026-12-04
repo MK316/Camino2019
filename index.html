@@ -443,7 +443,7 @@ footer {
         </button>
 
         <button id="slideshowBtn"
-                onclick="setMode('slideshow')">
+                onclick="startSlideshowMode()">
             Slideshow
         </button>
     </div>
@@ -572,7 +572,7 @@ const PHOTOS_PER_PAGE = 24;
 const STORAGE_KEY = "photoArchive:" + FOLDER_ID;
 
 const FADE_MS = 600;
-const IMAGE_TIMEOUT = 12000;
+const IMAGE_TIMEOUT = 5000;
 
 
 // ==========================================
@@ -782,6 +782,7 @@ function imageSources(photo, size) {
     return [...new Set([
         thumbnailUrl(photo, size),
         photo.thumbnailLink,
+        size > 600 ? thumbnailUrl(photo, 600) : null,
         mediaUrl(photo)
     ].filter(Boolean))];
 }
@@ -863,7 +864,7 @@ function preloadImage(photo, size = 1600) {
                 img.alt = photo.name;
 
                 if (img.decode) {
-                    await img.decode().catch(() => {});
+                    await Promise.race([img.decode().catch(() => {}), wait(1500)]);
                 }
 
                 return img;
@@ -1018,6 +1019,18 @@ function applySort() {
     });
 }
 
+function sortPhotos() {
+    if (loading || !photos.length) return;
+    stopSlideshow();
+    const selectedId = photos[currentIndex]?.id;
+    renderToken++;
+    transitioning = false;
+    applySort();
+    currentIndex = Math.max(0, photos.findIndex(photo => photo.id === selectedId));
+    resetLayers();
+    render();
+}
+
 // ==========================================
 // Viewing modes
 // ==========================================
@@ -1036,7 +1049,13 @@ function resetLayers() {
     activeLayer = "A";
 }
 
-function setMode(newMode) {
+async function startSlideshowMode() {
+    if (loading || !photos.length) return;
+    await setMode("slideshow");
+    if (mode === "slideshow" && !playing) toggleSlideshow();
+}
+
+async function setMode(newMode) {
 
     if (loading || !photos.length) return;
 
@@ -1051,7 +1070,7 @@ function setMode(newMode) {
         resetLayers();
     }
 
-    render();
+    await render();
 }
 
 function updateModeButtons() {
@@ -1095,7 +1114,10 @@ async function render() {
         savePosition();
 
     } else {
-
+        // Show the viewer and controls immediately, even on a slow connection.
+        galleryContent.hidden = true;
+        viewerSection.hidden = false;
+        updatePagination();
         await renderViewer();
     }
 }
@@ -1230,6 +1252,10 @@ async function renderViewer() {
         start + (mode === "album" ? 2 : 1)
     );
 
+    status.textContent = `Loading photo ${start + 1} / ${photos.length}...`;
+    $("viewerLabel").textContent = selectedPhotos.map(photo => photo.name).join(" · ");
+    $("originalLink").href = driveUrl(selectedPhotos[0]);
+
     try {
 
         // Keep the existing photo visible
@@ -1338,6 +1364,10 @@ async function renderViewer() {
 
         preloadNearby();
 
+    } catch (error) {
+        if (token === renderToken) {
+            status.textContent = "Unable to display this photo: " + error.message;
+        }
     } finally {
 
         if (token === renderToken) {
