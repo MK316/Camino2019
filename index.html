@@ -337,6 +337,68 @@ footer {
         animation: none;
     }
 }
+
+/* =========================================
+   Minimal Photo Frame
+========================================= */
+
+.viewer {
+    border: none;
+    background: #ffffff;
+}
+
+.photo-layer {
+    background: #ffffff;
+}
+
+.photo-layer img {
+    display: block;
+
+    width: auto;
+    height: auto;
+
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 24px);
+
+    object-fit: contain;
+
+    padding: 6px;
+    border: 1px solid #444444;
+    background: #ffffff;
+
+    box-shadow: none;
+}
+
+.album-layer {
+    background: #ffffff;
+    gap: 20px;
+}
+
+.album-photo {
+    background: #ffffff;
+    min-width: 0;
+    min-height: 0;
+}
+
+.viewer-label {
+    color: #888888;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 10px 0;
+}
+
+@media (max-width: 600px) {
+
+    .photo-layer img {
+        max-width: calc(100% - 12px);
+        max-height: calc(100% - 12px);
+        padding: 4px;
+    }
+
+    .album-layer {
+        gap: 12px;
+    }
+}
 </style>
 </head>
 
